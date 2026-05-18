@@ -5,7 +5,11 @@
     "default_modules": 4,
     "min_output_fraction": 0.3,
     "ramp_rate_fraction_per_hour": 0.2,
-    "allow_module_shutdown": false
+    "allow_module_shutdown": false,
+    "availability_mode": "none",
+    "availability_factor": 0.95,
+    "outage_days_per_module": 18,
+    "stagger_outages": true
   },
   "battery": {
     "power_mw": 100,
@@ -26,5 +30,35 @@
     "average_efficiency": 0.38,
     "emission_factor_kgco2_per_mwh_fuel": 275,
     "lhv_mj_per_kg": 40.4
+  },
+  "reserve": {
+    "include_battery": true,
+    "include_res": false,
+    "include_smr": true,
+    "conventional_available_mw": 0
+  },
+  "flexible_demand": {
+    "enabled": false,
+    "demand_type": "generic",
+    "capacity_mw": 0,
+    "minimum_operating_power_mw": 0,
+    "priority": "after_battery",
+    "desalination_kwh_per_m3": 4.0,
+    "electrolysis_kwh_per_kg_h2": 52.0
+  },
+  "cost": {
+    "enabled": false,
+    "fuel_cost_eur_per_tonne_hfo": 0,
+    "fuel_cost_eur_per_tonne_diesel": 0,
+    "fuel_cost_eur_per_mwh_gas_fuel": 0,
+    "carbon_price_eur_per_tco2": 80,
+    "value_of_curtailment_eur_per_mwh": 0
+  },
+  "scoring": {
+    "fossil_generation_reduction": 0.30,
+    "co2_reduction": 0.25,
+    "curtailment_reduction": 0.20,
+    "peak_fossil_reduction": 0.15,
+    "smr_utilisation_quality": 0.10
   }
 }

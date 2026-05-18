@@ -112,3 +112,34 @@ def save_secondary_export_dataset(df: pd.DataFrame, path: Path | str = SECONDARY
     output_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_path, index=False)
     return output_path
+
+
+def parse_curtailment_file(path_or_buffer: Path | str | io.BytesIO, filename: str | None = None) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Parse optional curtailment report files with flexible column detection."""
+    source_name = filename or (Path(path_or_buffer).name if isinstance(path_or_buffer, (str, Path)) else "uploaded_curtailment.xlsx")
+    sheet_name, df = read_export_workbook(path_or_buffer)
+    rename_map: dict[str, str] = {}
+    for column in df.columns:
+        norm = normalize_text(column)
+        if "timestamp" in norm or "ημερομην" in norm or "ωρα" in norm:
+            rename_map[column] = "timestamp"
+        elif "pv" in norm and "curtail" in norm:
+            rename_map[column] = "pv_curtailment_mw"
+        elif "wind" in norm and "curtail" in norm:
+            rename_map[column] = "wind_curtailment_mw"
+        elif "total" in norm and "curtail" in norm:
+            rename_map[column] = "total_curtailment_mw"
+        elif "curtail" in norm and "mwh" in norm:
+            rename_map[column] = "total_curtailment_mwh"
+    result = df.rename(columns=rename_map)
+    keep = [col for col in ["timestamp", "pv_curtailment_mw", "wind_curtailment_mw", "total_curtailment_mw", "total_curtailment_mwh"] if col in result.columns]
+    result = result[keep]
+    if "timestamp" not in result.columns:
+        raise ValueError("Curtailment file timestamp column could not be identified.")
+    result["timestamp"] = pd.to_datetime(result["timestamp"], errors="coerce", dayfirst=True)
+    for column in [col for col in result.columns if col != "timestamp"]:
+        result[column] = _convert_numeric(result[column])
+    result = result.dropna(subset=["timestamp"]).sort_values("timestamp").drop_duplicates(subset="timestamp").reset_index(drop=True)
+    if "total_curtailment_mw" not in result.columns and {"pv_curtailment_mw", "wind_curtailment_mw"}.issubset(result.columns):
+        result["total_curtailment_mw"] = result["pv_curtailment_mw"].fillna(0) + result["wind_curtailment_mw"].fillna(0)
+    return result, {"file_type": "curtailment", "sheet_name": sheet_name, "source_file": source_name, "detected_columns": keep}

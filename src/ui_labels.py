@@ -20,6 +20,13 @@ COLUMN_LABELS = {
     "battery_charge_mw": "Battery Charging (MW)",
     "battery_discharge_mw": "Battery Discharging (MW)",
     "battery_soc_mwh": "Battery State of Charge (MWh)",
+    "calculated_residual_mw": "Calculated Residual Demand (MW)",
+    "conventional_balance_difference_mw": "Conventional Balance Difference (MW)",
+    "reserve_margin_percent": "Reserve Margin (%)",
+    "flexible_demand_mw": "Flexible Demand Utilisation (MW)",
+    "flexible_demand_mwh": "Flexible Demand Utilisation (MWh)",
+    "available_smr_capacity_mw": "Available SMR Capacity (MW)",
+    "available_smr_modules": "Available SMR Modules",
     "load_mwh": "Total Electricity Demand (MWh)",
     "pv_mwh": "Total PV Generation (MWh)",
     "wind_mwh": "Total Wind Generation (MWh)",
@@ -49,6 +56,22 @@ KPI_LABELS = {
     "fossil_share_percent": "Fossil Share of Electricity Demand",
     "curtailment_percent_of_available_res": "Curtailment Rate of Available Renewable Generation",
     "equivalent_battery_cycles": "Equivalent Battery Cycles",
+    "smr_utilisation_percent": "SMR Utilisation",
+    "smr_full_load_hours": "SMR Full-Load Hours",
+    "smr_average_output_mw": "Average SMR Output",
+    "smr_time_at_minimum_percent": "Time at Minimum SMR Output",
+    "smr_time_at_maximum_percent": "Time at Maximum SMR Output",
+    "minimum_reserve_margin_percent": "Minimum Reserve Margin",
+    "average_reserve_margin_percent": "Average Reserve Margin",
+    "largest_smr_contingency_mw": "Largest SMR Contingency",
+    "largest_total_contingency_mw": "Largest Total Contingency",
+    "total_flexible_demand_mwh": "Flexible Demand Use",
+    "desalinated_water_m3": "Indicative Desalinated Water",
+    "hydrogen_kg": "Indicative Hydrogen Output",
+    "estimated_fuel_cost_eur": "Estimated Fuel Cost",
+    "estimated_carbon_cost_eur": "Estimated Carbon Cost",
+    "indicative_total_operational_saving_vs_S1_eur": "Indicative Operational Saving vs Reference",
+    "weighted_total_score": "Weighted Scenario Score",
 }
 
 SCENARIO_LABELS = {
@@ -58,6 +81,9 @@ SCENARIO_LABELS = {
     "S3": "S3 Load-Following SMR",
     "S4": "S4 Load-Following SMR + Battery",
     "S5": "S5 Sensitivity Analysis",
+    "S6": "S6 Battery-Only Flexibility Case",
+    "S7": "S7 Load-Following SMR + Flexible Demand",
+    "S8": "S8 Load-Following SMR + Battery + Flexible Demand",
 }
 
 SCENARIO_EXPLANATIONS = {
@@ -67,6 +93,9 @@ SCENARIO_EXPLANATIONS = {
     "S3": "The SMR changes output to follow residual demand after PV and wind.",
     "S4": "The SMR operates flexibly and the battery stores surplus electricity.",
     "S5": "This tests whether conclusions change when assumptions are varied.",
+    "S6": "This tests whether battery storage alone can provide flexibility without any SMR generation.",
+    "S7": "This tests whether flexible demand can absorb surplus electricity alongside a load-following SMR.",
+    "S8": "This tests whether SMR flexibility, battery storage, and flexible demand together improve system performance.",
 }
 
 TERM_HELP = {
@@ -83,6 +112,9 @@ TERM_HELP = {
     "Battery state of charge": "State of charge is the amount of energy stored in the battery at a given time.",
     "CO2 emissions estimate": "This is an indicative estimate of carbon dioxide emissions from remaining fossil generation based on fuel and efficiency assumptions.",
     "Sensitivity analysis": "Sensitivity analysis checks whether the conclusions change when key assumptions are varied.",
+    "Reserve margin": "Reserve margin is a simple indicator of how much capacity remains above demand.",
+    "Contingency": "A contingency indicator estimates the effect of losing one large unit on an island system.",
+    "Flexible demand": "Flexible demand is optional electricity use that can increase when surplus power is available, such as desalination or hydrogen production.",
 }
 
 

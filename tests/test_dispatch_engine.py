@@ -1,5 +1,6 @@
 import pandas as pd
 
+from src.availability_model import AvailabilityConfig
 from src.dispatch_engine import run_s1_res_fossil, run_s2_baseload_smr, run_s3_load_following_smr
 from src.smr_model import SMRConfig
 
@@ -26,13 +27,13 @@ def test_deficit_creates_fossil_generation():
 
 
 def test_baseload_smr_constant():
-    result = run_s2_baseload_smr(sample_df(), SMRConfig(module_mw=77, modules=2))
+    result = run_s2_baseload_smr(sample_df(), SMRConfig(module_mw=77, modules=2), AvailabilityConfig(mode="none"))
     assert result["smr_mw"].nunique() == 1
     assert result["smr_mw"].iloc[0] == 154
 
 
 def test_load_following_respects_min_max():
     config = SMRConfig(module_mw=77, modules=2, min_output_fraction=0.3, ramp_rate_fraction_per_hour=1.0)
-    result = run_s3_load_following_smr(sample_df(), config)
+    result = run_s3_load_following_smr(sample_df(), config, AvailabilityConfig(mode="none"))
     assert result["smr_mw"].max() <= config.max_capacity_mw() + 1e-9
     assert result["smr_mw"].min() >= 0

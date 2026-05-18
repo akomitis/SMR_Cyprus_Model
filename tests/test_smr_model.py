@@ -6,7 +6,7 @@ from src.smr_model import SMRConfig
 def test_smr_capacity_and_minimum_output():
     config = SMRConfig(module_mw=77, modules=4, min_output_fraction=0.30, ramp_rate_fraction_per_hour=0.20)
     assert config.max_capacity_mw() == 308
-    assert config.min_output_mw() == 92.4
+    assert round(config.min_output_mw(), 6) == 92.4
 
 
 def test_smr_ramp_limit_not_exceeded():

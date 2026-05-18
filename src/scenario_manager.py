@@ -73,6 +73,11 @@ def run_sensitivity_grid(
             fossil_mode,
             fossil_assumptions,
             tech_table,
+            availability_config=grid_config.get("availability_config"),
+            flexible_config=grid_config.get("flexible_config"),
+            reserve_options=grid_config.get("reserve_options"),
+            cost_config=grid_config.get("cost_config"),
+            score_weights=grid_config.get("score_weights"),
         )
         selected = run["summary_df"].iloc[-1].to_dict()
         selected.update(
@@ -83,6 +88,8 @@ def run_sensitivity_grid(
                 "battery_power_mw": battery_case["power_mw"],
                 "battery_energy_mwh": battery_case["energy_mwh"],
                 "pv_multiplier": pv_multiplier,
+                "availability_factor": getattr(grid_config.get("availability_config"), "availability_factor", 1.0),
+                "outage_days_per_module": getattr(grid_config.get("availability_config"), "outage_days_per_module", 0),
             }
         )
         results.append(selected)

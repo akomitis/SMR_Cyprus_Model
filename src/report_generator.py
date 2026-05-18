@@ -25,9 +25,8 @@ def _markdown_table(df: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
-def _friendly_scenario_table(summary_df: pd.DataFrame) -> pd.DataFrame:
-    renamed = summary_df.rename(columns={col: KPI_LABELS.get(col, prettify_label(col)) for col in summary_df.columns})
-    return renamed
+def _friendly_table(summary_df: pd.DataFrame) -> pd.DataFrame:
+    return summary_df.rename(columns={col: KPI_LABELS.get(col, prettify_label(col)) for col in summary_df.columns})
 
 
 def generate_markdown_report(
@@ -42,26 +41,17 @@ def generate_markdown_report(
     date_range = f"{validation_summary.get('date_range_start')} to {validation_summary.get('date_range_end')}" if validation_summary else "Unknown"
     timestep = validation_summary.get("time_resolution_detected") if validation_summary else "Unknown"
     row_count = validation_summary.get("number_of_rows") if validation_summary else "Unknown"
-    summary_table = _markdown_table(_friendly_scenario_table(scenario_summary)) if scenario_summary is not None and not scenario_summary.empty else "No scenario summary available."
+    dataset_confidence = "High confidence - measured dataset" if validation_summary else "Unknown confidence"
+    if scenario_summary is not None and not scenario_summary.empty and (scenario_summary.get("pv_multiplier", pd.Series([1.0])) != 1.0).any():
+        dataset_confidence = "Medium or low confidence - future stress-test assumption in one or more scenarios"
+    summary_table = _markdown_table(_friendly_table(scenario_summary)) if scenario_summary is not None and not scenario_summary.empty else "No scenario summary available."
     best = identify_best_scenarios(scenario_summary) if scenario_summary is not None else {}
     findings = generate_plain_language_findings(scenario_summary) if scenario_summary is not None else []
     cautions = generate_cautions(scenario_summary) if scenario_summary is not None else []
     interpretation = interpret_scenario_summary(scenario_summary) if scenario_summary is not None else "No scenario results available."
-
-    smr = assumptions["smr"]
-    battery = assumptions["battery"]
-    fossil = assumptions["fossil"]
-    assumptions_summary = {
-        "smr_modules": smr["default_modules"],
-        "smr_capacity_mw": smr["default_modules"] * smr["module_mw"],
-        "smr_minimum_output_fraction": smr["min_output_fraction"],
-        "smr_ramp_rate_fraction_per_hour": smr["ramp_rate_fraction_per_hour"],
-        "battery_power_mw": battery["power_mw"],
-        "battery_energy_mwh": battery["energy_mwh"],
-        "fossil_mode": fossil["mode"],
-    }
-
     content = f"""# CySMR-Flex Scenario Results Report
+
+Generated timestamp: {datetime.now():%Y-%m-%d %H:%M:%S}
 
 ## Dataset Summary
 
@@ -69,14 +59,21 @@ def generate_markdown_report(
 - Date range: {date_range}
 - Timestep: {timestep}
 - Number of records: {row_count}
+- Dataset confidence level: {dataset_confidence}
+
+## Measured and Simulated Distinction
+
+- S0 represents the measured baseline dataset.
+- S1 is a simulated residual reference based on measured electricity demand and renewable generation.
+- S2 to S8 combine measured system data with simulated SMR, battery, flexible demand, or future PV assumptions.
 
 ## Assumptions Summary
 
 ```json
-{json.dumps(assumptions_summary, indent=2, ensure_ascii=False)}
+{json.dumps(assumptions, indent=2, ensure_ascii=False)}
 ```
 
-## Scenario Summary Table
+## Scenario Summary
 
 {summary_table}
 
@@ -85,29 +82,28 @@ def generate_markdown_report(
 {interpretation}
 
 - Best scenario for fossil reduction: {best.get("fossil_reduction", "Not available")}
-- Best scenario for curtailment reduction: {best.get("curtailment", "Not available")}
+- Best scenario for curtailment: {best.get("curtailment", "Not available")}
 - Best scenario for CO2 reduction: {best.get("co2", "Not available")}
-
-## Main Conclusion
-
-{interpretation}
+- Best overall balance: {best.get("overall_balance", "Not available")}
 
 ## Supporting Findings
 
 {chr(10).join(f"- {item}" for item in findings) if findings else "- No additional findings were generated."}
 
-## Limitations
+## Interpretation Boundaries
 
-- This is an operational energy-balance model rather than a transient grid stability model.
-- It does not perform nuclear licensing analysis or detailed unit commitment.
-- Fuel use and CO2 results are indicative estimates based on assumptions rather than plant-level measurements.
-- Future PV multiplier cases are scenario assumptions rather than measured historical operation.
+- No nuclear licensing assessment
+- No reactor core design
+- No transient stability or power-flow analysis
+- No detailed unit commitment
+- No market price modelling
+- Fossil fuel and CO2 values are indicative
+- Future PV cases are scenario assumptions
+- Flexible demand is simplified
 
 ## Cautions
 
 {chr(10).join(f"- {item}" for item in cautions) if cautions else "- No major caution messages were generated."}
-
-Generated timestamp: {datetime.now():%Y-%m-%d %H:%M:%S}
 """
     report_path.write_text(content, encoding="utf-8")
     return report_path
