@@ -1,0 +1,5 @@
+technology,capacity_mw,efficiency,fuel_type,lhv_mj_per_kg,emission_factor_kgco2_per_mwh_fuel,dispatch_order
+CCGT,440,0.52,natural_gas_equivalent,,202,1
+Steam_Turbine_HFO,720,0.33,heavy_fuel_oil,40.4,279,2
+Internal_Combustion,100,0.42,diesel_equivalent,42.7,267,3
+Gas_Turbine,187.5,0.28,diesel_equivalent,42.7,267,4

@@ -1,0 +1,8 @@
+streamlit
+pandas
+numpy
+matplotlib
+openpyxl
+xlrd
+python-dateutil
+xlsxwriter
