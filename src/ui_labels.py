@@ -1,10 +1,7 @@
-"""Human-readable labels, glossary text, and display formatting helpers."""
+"""Human-readable labels and glossary terms for CySMR-Flex."""
 
 from __future__ import annotations
 
-import math
-
-import pandas as pd
 
 COLUMN_LABELS = {
     "timestamp": "Timestamp",
@@ -28,10 +25,62 @@ COLUMN_LABELS = {
     "available_smr_capacity_mw": "Available SMR Capacity (MW)",
     "available_smr_modules": "Available SMR Modules",
     "load_mwh": "Total Electricity Demand (MWh)",
-    "pv_mwh": "Total PV Generation (MWh)",
-    "wind_mwh": "Total Wind Generation (MWh)",
+    "pv_mwh": "Accepted PV Generation after Curtailment (MWh)",
+    "wind_mwh": "Accepted Wind Generation (MWh)",
     "conventional_mwh": "Total Conventional Generation (MWh)",
+    "estimated_pv_energy_mwh": "Estimated PV Energy (MWh)",
+    "curtailed_pv_energy_mwh": "Official Curtailed RES/PV Energy (MWh)",
+    "curtailment_percentage": "Curtailment Rate (%)",
+    "weighted_curtailment_rate_percent": "Weighted Curtailment Rate (%)",
+    "ripple_cutoff_energy_mwh": "Ripple Cut-Off Energy (MWh)",
+    "iot_cutoff_energy_mwh": "IoT Cut-Off Energy (MWh)",
+    "actual_pv_generation_mwh": "Actual Accepted PV Generation (MWh)",
+    "official_curtailed_pv_mwh": "Official Curtailed RES/PV Energy (MWh)",
+    "official_available_pv_mwh": "Estimated Available PV Generation before Curtailment (MWh)",
+    "annual_official_curtailment_rate_percent": "Annual Official RES/PV Curtailment Rate (%)",
+    "simulated_curtailment_mwh": "Simulated Curtailment (MWh)",
+    "installed_pv_distribution_mw": "Installed PV Capacity - Distribution System (MW)",
+    "installed_wind_distribution_mw": "Installed Wind Capacity - Distribution System (MW)",
+    "installed_wind_transmission_mw": "Installed Wind Capacity - Transmission System (MW)",
+    "installed_biomass_distribution_mw": "Installed Biomass Capacity - Distribution System (MW)",
+    "approved_additional_res_distribution_mw": "Additional Approved RES Capacity - Distribution System (MW)",
+    "total_installed_plus_approved_distribution_mw": "Installed + Approved RES Capacity - Distribution System (MW)",
+    "total_known_installed_res_mw": "Total Known Installed RES Capacity (MW)",
+    "accepted_pv_generation_mwh": "Accepted PV Generation after Curtailment (MWh)",
+    "accepted_wind_generation_mwh": "Accepted Wind Generation (MWh)",
+    "accepted_res_generation_mwh": "Accepted RES Generation (MWh)",
+    "official_curtailed_res_pv_mwh": "Official Curtailed RES/PV Energy (MWh)",
+    "estimated_available_pv_generation_mwh": "Estimated Available PV Generation before Curtailment (MWh)",
+    "accepted_pv_capacity_factor_percent": "Accepted PV Capacity Factor (%)",
+    "estimated_available_pv_capacity_factor_percent": "Estimated Available PV Capacity Factor before Curtailment (%)",
+    "accepted_wind_capacity_factor_percent": "Accepted Wind Capacity Factor (%)",
+    "official_res_pv_curtailment_rate_percent": "Official RES/PV Curtailment Rate (%)",
+    "installed_pv_capacity_mw": "Installed PV Capacity (MW)",
+    "installed_wind_capacity_mw": "Installed Wind Capacity (MW)",
+    "installed_biomass_capacity_mw": "Installed Biomass Capacity (MW)",
+    "approved_additional_res_mw": "Additional Approved RES Capacity (MW)",
+    "source_name": "Source Name",
+    "source_date": "Source Date",
+    "source_note": "Source Note",
+    "res_input_basis": "RES Input Basis",
+    "pv_accepted_mw": "Accepted PV Generation after Curtailment (MW)",
+    "wind_accepted_mw": "Accepted Wind Generation after Curtailment (MW)",
+    "pv_curtailed_mw_est": "Estimated Curtailed PV Reconstruction (MW)",
+    "pv_available_mw": "Estimated Available PV Generation before Curtailment (MW)",
+    "res_available_mw": "Estimated Available RES before Curtailment (MW)",
+    "battery_inverter_mode": "Battery Inverter Mode",
+    "battery_power_available_for_grid_support_mw": "Battery Power Available for Grid Support (MW)",
+    "fast_frequency_response_capacity_mw": "Fast Frequency Response Capacity (MW)",
+    "grid_forming_support_enabled": "Grid-Forming BESS Support Enabled",
+    "black_start_capable": "Black-Start Capable",
+    "synchronous_equivalent_bess_support_mw": "Synchronous-Equivalent BESS Support (MW)",
+    "synchronous_support_mw": "Synchronous-Equivalent Support (MW)",
+    "synchronous_support_share_percent": "Synchronous-Equivalent Support Share (%)",
+    "minimum_synchronous_support_share_percent": "Minimum Synchronous Support Share (%)",
+    "average_synchronous_support_share_percent": "Average Synchronous Support Share (%)",
+    "timesteps_below_synchronous_support_threshold": "Timesteps Below Synchronous Support Threshold",
 }
+
 
 KPI_LABELS = {
     "total_load_mwh": "Total Electricity Demand",
@@ -46,7 +95,7 @@ KPI_LABELS = {
     "co2_reduction_vs_S1_tonnes": "CO2 Reduction vs Reference",
     "res_utilisation_percent": "Renewable Utilisation Rate",
     "fuel_reduction_vs_S1_tonnes": "Fuel Reduction vs Reference",
-    "total_fuel_mass_tonnes": "Estimated Fuel Use",
+    "total_fuel_mass_tonnes": "Estimated Fuel Mass",
     "peak_fossil_needed_mw": "Peak Fossil Generation Required",
     "peak_residual_load_mw": "Peak Residual Demand",
     "minimum_residual_load_mw": "Minimum Residual Demand",
@@ -74,17 +123,6 @@ KPI_LABELS = {
     "weighted_total_score": "Weighted Scenario Score",
 }
 
-SCENARIO_LABELS = {
-    "S0": "S0 Real Baseline",
-    "S1": "S1 RES + Fossil Reference",
-    "S2": "S2 Baseload SMR",
-    "S3": "S3 Load-Following SMR",
-    "S4": "S4 Load-Following SMR + Battery",
-    "S5": "S5 Sensitivity Analysis",
-    "S6": "S6 Battery-Only Flexibility Case",
-    "S7": "S7 Load-Following SMR + Flexible Demand",
-    "S8": "S8 Load-Following SMR + Battery + Flexible Demand",
-}
 
 SCENARIO_EXPLANATIONS = {
     "S0": "Shows the actual measured 2025 Cyprus system operation.",
@@ -97,6 +135,7 @@ SCENARIO_EXPLANATIONS = {
     "S7": "This tests whether flexible demand can absorb surplus electricity alongside a load-following SMR.",
     "S8": "This tests whether SMR flexibility, battery storage, and flexible demand together improve system performance.",
 }
+
 
 TERM_HELP = {
     "SMR": "A Small Modular Reactor is a smaller nuclear reactor designed to be built in modules rather than as one very large plant.",
@@ -115,44 +154,16 @@ TERM_HELP = {
     "Reserve margin": "Reserve margin is a simple indicator of how much capacity remains above demand.",
     "Contingency": "A contingency indicator estimates the effect of losing one large unit on an island system.",
     "Flexible demand": "Flexible demand is optional electricity use that can increase when surplus power is available, such as desalination or hydrogen production.",
+    "Official curtailment": "Official curtailment data describe estimated RES/PV energy that could not be accepted by the system during reported restriction periods.",
+    "Grid-forming BESS": "A grid-forming battery is represented here as a screening-level source of system support, fast frequency response, and synchronous-equivalent support. It is not a dynamic stability model.",
+    "Accepted RES": "Accepted RES after curtailment means the generation recorded in the annual production dataset after real system restrictions have already occurred.",
+    "Estimated available RES": "Estimated available RES before curtailment is reconstructed from accepted generation plus official curtailment data. It is an estimate, not a directly measured 15-minute dataset.",
 }
 
 
 def prettify_label(name: str) -> str:
-    """Return a user-facing label for a technical column or KPI name."""
     if name in COLUMN_LABELS:
         return COLUMN_LABELS[name]
     if name in KPI_LABELS:
         return KPI_LABELS[name]
     return name.replace("_", " ").title()
-
-
-def rename_for_display(df: pd.DataFrame) -> pd.DataFrame:
-    """Rename columns using friendly labels."""
-    return df.rename(columns={col: prettify_label(col) for col in df.columns})
-
-
-def _format_numeric_value(column: str, value: object) -> object:
-    if value is None or (isinstance(value, float) and math.isnan(value)):
-        return "—"
-    if not isinstance(value, (int, float)):
-        return value
-    lowered = column.lower()
-    if "percent" in lowered or lowered.endswith("%"):
-        return f"{value:,.1f} %"
-    if "mw" in lowered and "mwh" not in lowered:
-        return f"{value:,.1f}"
-    if "mwh" in lowered:
-        return f"{value:,.0f}"
-    if "tonnes" in lowered or "co2" in lowered:
-        return f"{value:,.0f}"
-    return f"{value:,.2f}"
-
-
-def format_table_for_display(df: pd.DataFrame) -> pd.DataFrame:
-    """Rename columns and format numeric content for the Streamlit UI."""
-    formatted = rename_for_display(df.copy())
-    for column in formatted.columns:
-        if pd.api.types.is_numeric_dtype(formatted[column]):
-            formatted[column] = formatted[column].apply(lambda value: _format_numeric_value(column, value))
-    return formatted

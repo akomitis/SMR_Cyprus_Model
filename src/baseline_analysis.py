@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from .data_validation import add_actual_dt_hours, energy_from_power_series
+from .res_capacity import RESCapacityAssumptions, calculate_capacity_factors
 
 
 def add_residual_load(df: pd.DataFrame) -> pd.DataFrame:
@@ -118,3 +119,14 @@ def calculate_baseline_kpis(df: pd.DataFrame) -> dict[str, float]:
     ramp_df = evening_ramp_series(temp)
     kpis["average_evening_residual_ramp_mw"] = float(ramp_df["evening_residual_ramp_mw"].mean()) if not ramp_df.empty else 0.0
     return kpis
+
+
+def baseline_capacity_factor_summary(
+    df: pd.DataFrame,
+    res_capacity_assumptions: RESCapacityAssumptions,
+    curtailment_summary: dict | None = None,
+) -> pd.DataFrame:
+    """Return a display-ready one-row dataframe for annual RES capacity-factor context."""
+    return pd.DataFrame(
+        [calculate_capacity_factors(df, res_capacity_assumptions, curtailment_summary=curtailment_summary)]
+    )

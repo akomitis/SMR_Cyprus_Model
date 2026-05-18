@@ -28,6 +28,7 @@ outputs/*
 *.xlsx
 *.csv
 *.parquet
+*.pdf
 
 !assumptions/fossil_fuel_assumptions.csv
 

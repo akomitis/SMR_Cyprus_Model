@@ -14,6 +14,7 @@ from .cost_model import CostConfig, calculate_costs
 from .data_validation import detect_time_resolution
 from .flexible_demand import FlexibleDemandConfig, dispatch_flexible_demand
 from .fossil_model import allocate_fossil_by_merit_order, calculate_average_fossil
+from .grid_support import calculate_synchronous_support
 from .ramping_analysis import calculate_ramping_kpis
 from .reserve_margin import calculate_reserve_margin
 from .scoring_model import ScoreWeights, calculate_scenario_scores
@@ -245,7 +246,9 @@ def _apply_fossil_model(
 ) -> tuple[pd.DataFrame, pd.DataFrame | None, pd.DataFrame | None]:
     if fossil_mode in {"technology-specific", "cyprus-fleet"} and tech_table is not None:
         dispatch_df, tech_summary_df, station_summary_df = allocate_fossil_by_merit_order(result_df["fossil_needed_mw"], tech_table, dt_hours)
-        enriched = result_df.merge(dispatch_df.reset_index(), on="timestamp", how="left")
+        dispatch_frame = dispatch_df.copy().reset_index(drop=True)
+        dispatch_frame["timestamp"] = pd.to_datetime(result_df["timestamp"]).to_numpy()
+        enriched = result_df.merge(dispatch_frame, on="timestamp", how="left")
         fuel_columns = [col for col in enriched.columns if col.endswith("_fuel_mwh")]
         co2_columns = [col for col in enriched.columns if col.endswith("_co2_tonnes")]
         fuel_mass_columns = [col for col in enriched.columns if col.endswith("_fuel_tonnes")]
@@ -352,6 +355,7 @@ def run_all_scenarios(
     availability_config: AvailabilityConfig | None = None,
     flexible_config: FlexibleDemandConfig | None = None,
     reserve_options: dict[str, Any] | None = None,
+    grid_support_options: dict[str, Any] | None = None,
     cost_config: CostConfig | None = None,
     score_weights: ScoreWeights | None = None,
 ) -> dict[str, Any]:
@@ -359,6 +363,7 @@ def run_all_scenarios(
     availability_config = availability_config or AvailabilityConfig(mode="none")
     flexible_config = flexible_config or FlexibleDemandConfig(enabled=False)
     reserve_options = reserve_options or {}
+    grid_support_options = grid_support_options or {}
     cost_config = cost_config or CostConfig(enabled=False)
     score_weights = score_weights or ScoreWeights()
     dt_hours = detect_time_resolution(df).dt_hours
@@ -379,6 +384,7 @@ def run_all_scenarios(
     fossil_station: dict[str, pd.DataFrame] = {}
     reserve_results: dict[str, dict[str, Any]] = {}
     ramp_results: dict[str, dict[str, Any]] = {}
+    grid_support_results: dict[str, dict[str, Any]] = {}
 
     for scenario_key in scenario_names:
         result = scenario_functions[scenario_key]()
@@ -391,6 +397,20 @@ def run_all_scenarios(
             include_smr=reserve_options.get("include_smr", True),
         )
         result["reserve_margin_percent"] = reserve_df["reserve_margin_percent"]
+        support_df, support_summary = calculate_synchronous_support(
+            result,
+            battery_enabled=float(battery_config.energy_mwh) > 0,
+            battery_power_mw=float(battery_config.power_mw),
+            battery_inverter_mode=str(grid_support_options.get("battery_inverter_mode", "energy_only")),
+            grid_support_reserve_fraction=float(grid_support_options.get("grid_support_reserve_fraction", 0.20)),
+            grid_forming_support_fraction=float(grid_support_options.get("grid_forming_support_fraction", 0.50)),
+            black_start_capable=bool(grid_support_options.get("black_start_capable", False)),
+            synthetic_inertia_enabled=bool(grid_support_options.get("synthetic_inertia_enabled", False)),
+            support_share_threshold_percent=float(reserve_options.get("synchronous_support_threshold_percent", 25.0)),
+        )
+        result["bess_synchronous_equivalent_mw"] = support_df["bess_synchronous_equivalent_mw"]
+        result["synchronous_support_mw"] = support_df["synchronous_support_mw"]
+        result["synchronous_support_share_percent"] = support_df["synchronous_support_share_percent"]
         ramp_summary = calculate_ramping_kpis(result, dt_hours)
         result.attrs["smr_config"] = asdict(smr_config)
         result.attrs["battery_config"] = asdict(battery_config)
@@ -403,6 +423,7 @@ def run_all_scenarios(
         results[scenario_key] = result
         summary = calculate_dispatch_kpis(result, reference_df=reference_s1 if scenario_key != "S1" else result)
         summary.update(reserve_summary)
+        summary.update(support_summary)
         summary.update(ramp_summary)
         if tech_summary is not None:
             fossil_technology[scenario_key] = tech_summary
@@ -410,6 +431,7 @@ def run_all_scenarios(
             summary["unmet_load_mwh"] = float(result.get("unmet_load_mw", pd.Series(dtype=float)).fillna(0).sum() * dt_hours)
         reserve_results[scenario_key] = reserve_summary
         ramp_results[scenario_key] = ramp_summary
+        grid_support_results[scenario_key] = support_summary
         summaries.append(summary)
 
     summary_df = pd.DataFrame(summaries)
@@ -433,4 +455,5 @@ def run_all_scenarios(
         "fossil_by_station": fossil_station,
         "reserve_results": reserve_results,
         "ramping_results": ramp_results,
+        "grid_support_results": grid_support_results,
     }

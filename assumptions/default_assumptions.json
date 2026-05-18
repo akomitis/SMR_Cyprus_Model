@@ -17,13 +17,19 @@
     "round_trip_efficiency": 0.9,
     "initial_soc_fraction": 0.5,
     "min_soc_fraction": 0.05,
-    "max_soc_fraction": 0.95
+    "max_soc_fraction": 0.95,
+    "battery_inverter_mode": "energy_only",
+    "grid_support_reserve_fraction": 0.2,
+    "grid_forming_support_fraction": 0.5,
+    "black_start_capable": true,
+    "synthetic_inertia_enabled": true
   },
   "simulation": {
     "default_resolution": "15min",
     "pv_multiplier": 1.0,
     "wind_multiplier": 1.0,
-    "load_multiplier": 1.0
+    "load_multiplier": 1.0,
+    "res_input_basis": "accepted"
   },
   "fossil": {
     "mode": "average",
@@ -35,7 +41,8 @@
     "include_battery": true,
     "include_res": false,
     "include_smr": true,
-    "conventional_available_mw": 0
+    "conventional_available_mw": 0,
+    "synchronous_support_threshold_percent": 25.0
   },
   "flexible_demand": {
     "enabled": false,
@@ -55,10 +62,21 @@
     "value_of_curtailment_eur_per_mwh": 0
   },
   "scoring": {
-    "fossil_generation_reduction": 0.30,
+    "fossil_generation_reduction": 0.3,
     "co2_reduction": 0.25,
-    "curtailment_reduction": 0.20,
+    "curtailment_reduction": 0.2,
     "peak_fossil_reduction": 0.15,
-    "smr_utilisation_quality": 0.10
+    "smr_utilisation_quality": 0.1
+  },
+  "res_capacity": {
+    "installed_pv_distribution_mw": 929.0,
+    "installed_wind_distribution_mw": 2.4,
+    "installed_biomass_distribution_mw": 12.1,
+    "approved_additional_res_distribution_mw": 415.5,
+    "total_installed_plus_approved_distribution_mw": 1359.0,
+    "installed_wind_transmission_mw": 155.1,
+    "source_name": "EAC/TSOC RES Hosting Capacity Dashboard",
+    "source_date": "08/10/2025",
+    "source_note": "Dashboard titled 'ΔΥΝΑΜΙΚΟΤΗΤΑ ΥΠΟΔΟΧΗΣ ΑΠΕ-Η – 2025 Οκτώβριος 8'. Values interpreted from dashboard screenshot."
   }
 }

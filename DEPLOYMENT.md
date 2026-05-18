@@ -14,6 +14,7 @@ Make sure the repository contains:
 Do not commit:
 
 - raw Excel data
+- raw PDF curtailment reports
 - processed CSV data
 - output files
 
@@ -24,7 +25,7 @@ Commands:
 ```bash
 git init
 git add .
-git commit -m "Initial CySMR-Flex Streamlit app"
+git commit -m "Finalize CySMR-Flex thesis dashboard"
 git branch -M main
 git remote add origin https://github.com/akomitis/SMR_Cyprus_Model.git
 git push -u origin main
@@ -50,7 +51,7 @@ Branch:
 Main file path:  
 `app.py`
 
-App URL:  
+Suggested App URL:  
 `cysmr-flex`
 
 ## 4. After deployment
@@ -61,12 +62,14 @@ Open the app and go to:
 
 Upload:
 
-`Ημερήσια Παραγωγή Ηλεκτρικού Συστήματος - 2025.xlsx`
+- `Ημερήσια Παραγωγή Ηλεκτρικού Συστήματος - 2025.xlsx`
+- `CURTAILMENTS_2025.pdf` or an extracted curtailment summary CSV/Excel
 
 Then:
 
 - Parse the dataset
 - Validate it
+- Review curtailment and capacity-factor context
 - Run scenarios
 - Export results
 
@@ -87,4 +90,6 @@ Common issues:
 - Missing `requirements.txt`
 - Package imported in code but missing from `requirements.txt`
 - App expects a local data file that is not in the repository
-- Large files committed accidentally
+- Large raw files committed accidentally
+
+Raw Excel and PDF data should not be committed. Upload them through the app when using Streamlit Community Cloud.

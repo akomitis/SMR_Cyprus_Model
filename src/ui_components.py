@@ -30,13 +30,28 @@ def render_success_box(title: str, body: str) -> None:
     st.markdown(f"<div class='success-box'><strong>{title}</strong><br>{body}</div>", unsafe_allow_html=True)
 
 
-def render_kpi_card(label: str, value: str, unit: str | None = None, help_text: str | None = None) -> None:
+def render_kpi_card(label: str, value: str, unit: str | None = None, help_text: str | None = None, color: str = "blue") -> None:
     unit_text = f" {unit}" if unit else ""
     help_html = f"<div class='small-note'>{help_text}</div>" if help_text else ""
+    border_colors = {"blue": "#1F5A85", "green": "#2E7D32", "orange": "#C75B12", "purple": "#5B4BB7", "red": "#D32F2F"}
+    border_color = border_colors.get(color, "#1F5A85")
     st.markdown(
-        f"<div class='kpi-card'><div class='kpi-label'>{label}</div><div class='kpi-value'>{value}{unit_text}</div>{help_html}</div>",
+        f"<div class='kpi-card' style='border-top: 4px solid {border_color};'><div class='kpi-label'>{label}</div><div class='kpi-value'>{value}{unit_text}</div>{help_html}</div>",
         unsafe_allow_html=True,
     )
+
+
+def render_metric_row(metrics: list[dict]) -> None:
+    cols = st.columns(len(metrics))
+    for col, metric in zip(cols, metrics):
+        with col:
+            render_kpi_card(
+                metric["label"],
+                str(metric["value"]),
+                metric.get("unit"),
+                metric.get("help_text"),
+                metric.get("color", "blue"),
+            )
 
 
 def render_explanation_panel(title: str, plain_language_text: str, technical_text: str | None = None) -> None:
